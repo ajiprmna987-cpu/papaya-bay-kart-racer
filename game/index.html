@@ -22,7 +22,7 @@
   button:active{transform:translateY(3px);box-shadow:0 2px 0 #c75b12}
   button.alt{background:linear-gradient(#b8f1ff,#4fc3e8);color:#06384d;box-shadow:0 6px 0 #1d7ea6,0 12px 24px rgba(0,0,0,.35)}
   button.sel{outline:4px solid #ffd23f;outline-offset:2px}
-  .keys{margin-top:18px;font-size:15.5px;line-height:1.65;color:#eaf9ff;font-weight:600}
+  .keys{background:rgba(6,38,52,.72);border-radius:14px;padding:10px 18px;margin-top:18px;font-size:15.5px;line-height:1.65;color:#eaf9ff;font-weight:600}
   kbd{background:#fff;color:#123;border-radius:6px;padding:1px 8px;font-family:inherit;font-weight:900;box-shadow:0 3px 0 #9db8c4;display:inline-block;margin:0 2px}
   h2{font-size:40px;font-style:italic;font-weight:900;color:#ffd23f;text-shadow:0 3px 0 #e8641b,0 8px 18px rgba(0,0,0,.5);margin-bottom:12px}
   table{border-collapse:collapse;margin:8px auto 4px;font-size:19px;font-weight:700;color:#fff;min-width:430px}
@@ -53,7 +53,7 @@
     </div>
     <div class="keys">
       <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to drive · hold <kbd>SPACE</kbd> in corners to drift &amp; charge a boost<br>
-      Grab the glowing <b>item crates</b>, then fire with <kbd>E</kbd> or a mouse click · finish 3 laps first!
+      Grab the glowing <b>item crates</b> , then fire with <kbd>E</kbd> or a mouse click · finish 3 laps first!
     </div>
   </div>
 
@@ -248,6 +248,11 @@ function driveKart(k,dt,input){
         life:.55,t:0,color:k.drift>1.6?'#ffb347':'#ffffff',r:5+Math.random()*6});
       if(Math.random()<.6)skids.push({x:bx,y:by,ang:k.ang,t:0});}
   }
+  const nearB=nearestOnTrack(k.x,k.y,k.idx);
+  if(nearB.dist>T.def.road*1.25){const s=T.samples[nearB.idx];
+    const pull=(nearB.dist-T.def.road*1.25);
+    k.x+=(s.x-k.x)/nearB.dist*pull*.6;k.y+=(s.y-k.y)/nearB.dist*pull*.6;
+    k.speed=Math.min(k.speed,190);}
   const cap=k.offroad&&k.boost<=0?215:maxF;
   k.speed=clamp(k.speed,maxR,cap+(k.speed>cap?-dt*260:0));
   if(k.speed>cap)k.speed=Math.max(cap,k.speed-dt*300);
@@ -528,7 +533,7 @@ function drawKart(k){
   if(k.i===0){ctx.fillStyle='#ffd23f';ctx.beginPath();
     ctx.moveTo(0,10+Math.sin(performance.now()/200)*3);ctx.lineTo(-9,-4);ctx.lineTo(9,-4);ctx.closePath();ctx.fill();
     ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=1.5;ctx.stroke();}
-  else{ctx.font='700 13px "Trebuchet MS",sans-serif';
+  else if(state==='racing'||state==='finished'){ctx.font='700 13px "Trebuchet MS",sans-serif';
     const w=ctx.measureText(k.name).width+14;
     ctx.fillStyle='rgba(8,32,44,.72)';rr(-w/2,-11,w,20,10);ctx.fill();
     ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(k.name,0,0);}
@@ -583,7 +588,7 @@ function drawHUD(){
   drawMinimap();drawStandings();
   if(me.offroad&&state==='racing'&&Math.abs(me.speed)>60){
     ctx.fillStyle='rgba(255,255,255,.92)';ctx.font='900 19px "Trebuchet MS",sans-serif';
-    ctx.textAlign='center';ctx.fillText('🌿 Off track — grass is slow!',W/2,H-36);}
+    ctx.textAlign='center';ctx.fillText('🌿 Off track — get back on the asphalt!',W/2,H-36);}
   if(state==='countdown'){
     const n=Math.ceil(countT);
     for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(W/2-64+i*64,150,25,0,TAU);
@@ -604,7 +609,7 @@ function drawMinimap(){
   ctx.strokeStyle='#3d4654';ctx.lineWidth=4;ctx.stroke();
   const sp=sampleAt(0);ctx.fillStyle='#ffd23f';
   ctx.fillRect(sx(sp.x)-3,sy(sp.y)-3,6,6);
-  for(const k of karts){ctx.beginPath();ctx.arc(sx(k.x),sy(k.y),k.i===0?6:4.5,0,TAU);
+  for(const k of karts){ctx.beginPath();ctx.arc(clamp(sx(k.x),x+8,x+mw-8),clamp(sy(k.y),y+8,y+mh-8),k.i===0?6:4.5,0,TAU);
     ctx.fillStyle=k.color;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}
 }
 function drawStandings(){
