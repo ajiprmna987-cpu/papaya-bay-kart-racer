@@ -98,7 +98,7 @@ const TRACKS={
   kerb:['#e8402f','#ffffff'],line:'#ffffff',tree:'palm',
   pts:[[420,980],[430,560],[700,300],[1120,270],[1420,430],[1500,760],[1780,900],[2150,820],[2380,540],[2300,250],[2650,180],[2920,430],[2880,860],[2520,1120],[2050,1240],[1500,1180],[1050,1300],[620,1240]]},
  volcano:{name:'Ember Volcano',seed:777001,road:112,
-  sky:['#3a2b5c','#b8526b'],grass:'#4a3a52',grass2:'#3e3047',sand:'#6b4a3a',water:'#e8641b',water2:'#ffb347',
+  sky:['#3a2b5c','#b8526b'],grass:'#4a3a52',grass2:'#3e3047',sand:'#54404f',water:'#8a3319',water2:'#c85a24',
   kerb:['#ffd23f','#2b2135'],line:'#ffe9b0',tree:'pine',
   pts:[[430,900],[560,470],[950,300],[1300,470],[1250,820],[1600,980],[1980,830],[2050,470],[2400,260],[2820,380],[2900,800],[2560,1120],[2050,1220],[1500,1120],[1000,1280],[600,1210]]}
 };
@@ -274,7 +274,7 @@ function aiInput(k,dt){
   const gap=k.prog-karts[0].prog,pace=clamp(1-gap/9000,.93,1.05)*k.aiSkill;
   const corner=clamp(1-Math.abs(d)*1.15,.35,1);
   const target=430*pace*corner*(k.offroad?.55:1);
-  if(k.item&&Math.random()<dt*.35)useItem(k);
+  if(k.item&&k.i!==0&&Math.random()<dt*.35)useItem(k); // demo player holds its item so viewers see the slot
   return{up:k.speed<target,down:k.speed>target+70,steer:clamp(d*2.4,-1,1),
          drift:Math.abs(d)>.62&&k.speed>260};
 }
@@ -598,7 +598,9 @@ function drawHUD(){
     ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=18;ctx.shadowOffsetY=6;
     ctx.fillText(n>0?String(n):'GO!',W/2,262);ctx.shadowBlur=0;ctx.shadowOffsetY=0;
     ctx.font='800 21px "Trebuchet MS",sans-serif';
-    ctx.fillText(T.def.name+' — 3 laps, 8 karts. Hold W…',W/2,318);}
+    ctx.fillStyle='rgba(8,32,44,.82)';rr(W/2-252,296,504,38,19);ctx.fill();
+    ctx.fillStyle='#fff';
+    ctx.fillText(T.def.name+' — 3 laps, 8 karts. Hold W…',W/2,316);}
 }
 function drawMinimap(){
   const mw=218,mh=132,x=W-mw-18,y=124,b=T.bounds;
