@@ -48,14 +48,15 @@ self-contained file. Or stage the entry with Node 22.18 or later:
 node main.ts
 ```
 
-`main.ts` copies `game/` and `screenshots/` into `out/` (or
-`$MAKEFUN_OUTPUT_DIR`), checks the screenshots against the size cap, and writes
-`dossier.json` listing every staged file with its size and sha256.
+`main.ts` copies `game/` and `screenshots/` into `/output` (or
+`$MAKEFUN_OUTPUT_DIR` outside the grader) and writes `dossier.json` with
+`buildDossier` from the vendored make.fun library.
 
 ## Layout
 
 ```
-main.ts            Node 22 entry point: stages out/ and writes dossier.json
+main.ts            Node 22 entry point: stages the entry, writes dossier.json
+vendor/makefun-game.ts  make.fun kit library, copied unchanged
 game/index.html    the complete game (canvas, physics, AI, items, sound)
 screenshots/       real renders of the game running
 LICENSE            MIT
